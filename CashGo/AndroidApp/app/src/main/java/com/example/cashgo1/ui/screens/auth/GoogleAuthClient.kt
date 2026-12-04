@@ -1,23 +1,24 @@
-
 package com.example.cashgo1.ui.screens.auth
-import kotlinx.coroutines.tasks.await
+
 import android.content.Context
-import com.example.cashgo1.R
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
-import com.google.android.gms.common.api.ApiException
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import com.example.cashgo1.R
+import com.example.cashgo1.data.FirebaseRepository
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.tasks.await
 
 class GoogleAuthClient(
     private val context: Context
 ) {
 
-    private val credentialManager = CredentialManager.create(context)
+    private val credentialManager =
+        CredentialManager.create(context)
 
     suspend fun signIn(): Result<String> {
         return try {
@@ -42,15 +43,17 @@ class GoogleAuthClient(
 
             if (
                 credential is CustomCredential &&
-                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                credential.type ==
+                GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
             ) {
                 val googleCredential =
                     GoogleIdTokenCredential.createFrom(credential.data)
 
-                val firebaseCredential = GoogleAuthProvider.getCredential(
-                    googleCredential.idToken,
-                    null
-                )
+                val firebaseCredential =
+                    GoogleAuthProvider.getCredential(
+                        googleCredential.idToken,
+                        null
+                    )
 
                 val authResult = FirebaseAuth.getInstance()
                     .signInWithCredential(firebaseCredential)
@@ -61,12 +64,33 @@ class GoogleAuthClient(
                         Exception("Không thể lấy thông tin tài khoản.")
                     )
 
-                Result.success(user.displayName ?: user.email ?: "Google User")
+                // Lưu hồ sơ người dùng vào Firestore
+                try {
+                    FirebaseRepository.saveUser()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    FirebaseAuth.getInstance().signOut()
+                    throw Exception(
+                        "Không thể lưu hồ sơ: ${e.message}",
+                        e
+                    )
+                }
+
+                Result.success(
+                    user.displayName
+                        ?: user.email
+                        ?: "Google User"
+                )
+
             } else {
                 Result.failure(
                     Exception("Thông tin đăng nhập Google không hợp lệ.")
                 )
             }
+
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
