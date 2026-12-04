@@ -1,8 +1,5 @@
-
 package com.example.cashgo1.ui.screens.auth
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,9 +31,17 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.UserProfileChangeRequest
+import com.example.cashgo1.data.FirebaseRepository
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.CancellationException
 
 private val RegisterBlue = Color(0xFF0879F9)
 
@@ -50,6 +56,10 @@ fun RegisterScreen(
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
+    val auth = remember { FirebaseAuth.getInstance() }
 
     Column(
         modifier = Modifier
@@ -79,30 +89,36 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(27.dp))
 
         RegisterLabel("Họ và tên")
+
         RegisterInput(
             value = fullName,
             onValueChange = {
                 fullName = it
                 errorMessage = ""
             },
-            hint = "Nhập họ và tên"
+            hint = "Nhập họ và tên",
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
         RegisterLabel("Email")
+
         RegisterInput(
             value = email,
             onValueChange = {
                 email = it
                 errorMessage = ""
             },
-            hint = "Nhập địa chỉ email"
+            hint = "Nhập địa chỉ email",
+            keyboardType = KeyboardType.Email,
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
         RegisterLabel("Số điện thoại")
+
         RegisterInput(
             value = phone,
             onValueChange = {
@@ -110,12 +126,14 @@ fun RegisterScreen(
                 errorMessage = ""
             },
             hint = "Nhập số điện thoại",
-            keyboardType = KeyboardType.Phone
+            keyboardType = KeyboardType.Phone,
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
         RegisterLabel("Mật khẩu")
+
         RegisterInput(
             value = password,
             onValueChange = {
@@ -123,12 +141,14 @@ fun RegisterScreen(
                 errorMessage = ""
             },
             hint = "Tạo mật khẩu",
-            isPassword = true
+            isPassword = true,
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
         RegisterLabel("Xác nhận mật khẩu")
+
         RegisterInput(
             value = confirmPassword,
             onValueChange = {
@@ -136,7 +156,8 @@ fun RegisterScreen(
                 errorMessage = ""
             },
             hint = "Nhập lại mật khẩu",
-            isPassword = true
+            isPassword = true,
+            enabled = !isLoading
         )
 
         if (errorMessage.isNotEmpty()) {
@@ -153,6 +174,8 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
+            enabled = !isLoading,
+
             onClick = {
                 when {
                     fullName.isBlank() ||
@@ -160,43 +183,114 @@ fun RegisterScreen(
                             phone.isBlank() ||
                             password.isBlank() ||
                             confirmPassword.isBlank() -> {
-                        errorMessage = "Vui lòng nhập đầy đủ thông tin."
+                        errorMessage =
+                            "Vui lòng nhập đầy đủ thông tin."
                     }
 
                     !android.util.Patterns.EMAIL_ADDRESS
                         .matcher(email.trim())
                         .matches() -> {
-                        errorMessage = "Địa chỉ email không hợp lệ."
+                        errorMessage =
+                            "Địa chỉ email không hợp lệ."
                     }
 
                     !phone.matches(Regex("^0[0-9]{9}$")) -> {
-                        errorMessage = "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0."
+                        errorMessage =
+                            "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0."
                     }
 
                     password.length < 6 -> {
-                        errorMessage = "Mật khẩu phải có ít nhất 6 ký tự."
+                        errorMessage =
+                            "Mật khẩu phải có ít nhất 6 ký tự."
                     }
 
                     password != confirmPassword -> {
-                        errorMessage = "Mật khẩu xác nhận không trùng khớp."
+                        errorMessage =
+                            "Mật khẩu xác nhận không trùng khớp."
                     }
 
                     else -> {
                         errorMessage = ""
-                        onRegister()
+                        isLoading = true
+
+                        val name = fullName.trim()
+                        val address = email.trim()
+                        val secret = password
+
+                        scope.launch {
+                            var accountCreated = false
+
+                            try {
+                                // Tạo tài khoản Firebase
+                                val result = auth
+                                    .createUserWithEmailAndPassword(
+                                        address,
+                                        secret
+                                    )
+                                    .await()
+
+                                val user = result.user
+                                    ?: error("Không thể tạo tài khoản")
+
+                                accountCreated = true
+
+                                // Cập nhật họ tên
+                                val profile =
+                                    UserProfileChangeRequest
+                                        .Builder()
+                                        .setDisplayName(name)
+                                        .build()
+
+                                user.updateProfile(profile)
+                                    .await()
+
+                                // Lưu người dùng vào Firestore
+                                FirebaseRepository.saveUser()
+
+                                // Chuyển màn hình khi thành công
+                                onRegister()
+
+                            } catch (e: CancellationException) {
+                                throw e
+
+                            } catch (e: FirebaseAuthUserCollisionException) {
+                                errorMessage =
+                                    "Email này đã được đăng ký."
+
+                            } catch (e: Exception) {
+                                if (accountCreated) {
+                                    auth.signOut()
+                                    errorMessage =
+                                        "Đã tạo tài khoản nhưng chưa lưu được hồ sơ. Vui lòng đăng nhập lại."
+                                } else {
+                                    errorMessage =
+                                        "Đăng ký thất bại. Vui lòng thử lại."
+                                }
+
+                            } finally {
+                                isLoading = false
+                            }
+                        }
                     }
                 }
             },
+
             modifier = Modifier
                 .fillMaxWidth()
                 .height(53.dp),
+
             shape = RoundedCornerShape(12.dp),
+
             colors = ButtonDefaults.buttonColors(
                 containerColor = RegisterBlue
             )
         ) {
             Text(
-                "Đăng ký",
+                text = if (isLoading) {
+                    "Đang đăng ký..."
+                } else {
+                    "Đăng ký"
+                },
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -216,7 +310,9 @@ fun RegisterScreen(
 
             Text(
                 "Đăng nhập",
-                modifier = Modifier.clickable {
+                modifier = Modifier.clickable(
+                    enabled = !isLoading
+                ) {
                     onLogin()
                 },
                 color = RegisterBlue,
@@ -240,14 +336,14 @@ private fun RegisterLabel(text: String) {
     Spacer(modifier = Modifier.height(7.dp))
 }
 
-
 @Composable
 private fun RegisterInput(
     value: String,
     onValueChange: (String) -> Unit,
     hint: String,
     keyboardType: KeyboardType = KeyboardType.Text,
-    isPassword: Boolean = false
+    isPassword: Boolean = false,
+    enabled: Boolean = true
 ) {
     Row(
         modifier = Modifier
@@ -263,14 +359,16 @@ private fun RegisterInput(
                 RoundedCornerShape(11.dp)
             )
             .padding(horizontal = 14.dp),
+
         verticalAlignment = Alignment.CenterVertically
     ) {
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier
-                .fillMaxWidth(),
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth(),
             singleLine = true,
+
             keyboardOptions = KeyboardOptions(
                 keyboardType = if (isPassword) {
                     KeyboardType.Password
@@ -278,15 +376,18 @@ private fun RegisterInput(
                     keyboardType
                 }
             ),
+
             visualTransformation = if (isPassword) {
                 PasswordVisualTransformation()
             } else {
-                androidx.compose.ui.text.input.VisualTransformation.None
+                VisualTransformation.None
             },
+
             textStyle = TextStyle(
                 fontSize = 14.sp,
                 color = Color(0xFF222222)
             ),
+
             decorationBox = { innerTextField ->
                 Box(
                     modifier = Modifier.fillMaxWidth()
@@ -298,6 +399,7 @@ private fun RegisterInput(
                             fontSize = 14.sp
                         )
                     }
+
                     innerTextField()
                 }
             }

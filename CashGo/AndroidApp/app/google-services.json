@@ -1,41 +1,70 @@
 {
   "project_info": {
-    "project_number": "839980110430",
-    "project_id": "cashgo-aa08c",
-    "storage_bucket": "cashgo-aa08c.firebasestorage.app"
+    "project_number": "896868984285",
+    "project_id": "cashgo-bdd93",
+    "storage_bucket": "cashgo-bdd93.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:839980110430:android:f875c9bb0ece2b39fc5acf",
+        "mobilesdk_app_id": "1:896868984285:android:0250f90e78a49f4cce0234",
         "android_client_info": {
-          "package_name": "com.example.cashgo1"
+          "package_name": "com.example.cashgo"
         }
       },
       "oauth_client": [
         {
-          "client_id": "839980110430-t28eodedn1vbjtb5th11jpqjhh6n1p4t.apps.googleusercontent.com",
+          "client_id": "896868984285-grh7j9lj5c7v8unsns0ubqvicmtildoj.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.example.cashgo1",
-            "certificate_hash": "3491d63d2359fc63f586c9c76a0a289393599454"
+            "package_name": "com.example.cashgo",
+            "certificate_hash": "de2bc773dbb7e8cc10202597a3fe85e4ec6190b5"
           }
         },
         {
-          "client_id": "839980110430-3vip20jgl42frre59pkjj12b06f94u05.apps.googleusercontent.com",
+          "client_id": "896868984285-k0tpg7oe34aoe5m9cfpvi6241s72oa2n.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDesNMahoDm02lpxpL4KxcKQt9nYywdGXo"
+          "current_key": "AIzaSyCAJXPiNpcan99podtfQslOBZ8vR2LZS-U"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "839980110430-3vip20jgl42frre59pkjj12b06f94u05.apps.googleusercontent.com",
+              "client_id": "896868984285-k0tpg7oe34aoe5m9cfpvi6241s72oa2n.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:896868984285:android:8e7405a53d629361ce0234",
+        "android_client_info": {
+          "package_name": "com.example.cashgo1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "896868984285-k0tpg7oe34aoe5m9cfpvi6241s72oa2n.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAJXPiNpcan99podtfQslOBZ8vR2LZS-U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "896868984285-k0tpg7oe34aoe5m9cfpvi6241s72oa2n.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
