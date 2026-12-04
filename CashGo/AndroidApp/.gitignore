@@ -13,3 +13,13 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Android Studio
+.idea/
+.kotlin/
+
+# Gradle build files
+.gradle/
+**/build/
+
+# macOS
+.DS_Store

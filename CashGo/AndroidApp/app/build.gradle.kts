@@ -1,17 +1,17 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.gms.google-services")
+    alias(libs.plugins.google.services)
 }
 
 android {
-    namespace = "com.example.cashgo"
+    namespace = "com.example.cashgo1"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.cashgo"
+        applicationId = "com.example.cashgo1"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -38,6 +38,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.androidx.navigation.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -53,25 +55,12 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // Firebase Authentication
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
 
-// Firebase BOM
-    implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
-
-// Đăng nhập và đăng ký tài khoản
-    implementation("com.google.firebase:firebase-auth")
-
-// Cơ sở dữ liệu trực tuyến
-    implementation("com.google.firebase:firebase-firestore")
-
-// Kết nối Backend và API hoàn tiền
-    implementation("com.google.firebase:firebase-functions")
-
-// Thông báo
-    implementation("com.google.firebase:firebase-messaging")
-
-// Đăng nhập bằng Google
-    implementation("androidx.credentials:credentials:1.3.0")
-    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
-    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
-
+// Google Sign-In - Credential Manager
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 }

@@ -1,4 +1,4 @@
-package com.example.cashgo
+package com.example.cashgo1
 
 import org.junit.Test
 

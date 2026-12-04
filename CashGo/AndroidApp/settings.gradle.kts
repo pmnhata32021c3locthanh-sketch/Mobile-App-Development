@@ -22,5 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CashGo"
+rootProject.name = "CashGo1"
 include(":app")
+ 
