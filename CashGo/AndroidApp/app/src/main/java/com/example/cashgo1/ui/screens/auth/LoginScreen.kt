@@ -1,5 +1,6 @@
 
 package com.example.cashgo1.ui.screens.auth
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,7 +39,8 @@ private val LoginBlue = Color(0xFF0879F9)
 fun LoginScreen(
     onLogin: () -> Unit = {},
     onRegister: () -> Unit = {},
-    onForgotPassword: () -> Unit = {}
+    onForgotPassword: () -> Unit = {},
+    onGoogleSignIn: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -139,6 +141,7 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(27.dp))
 
+        // Nút đăng nhập
         Button(
             onClick = onLogin,
             modifier = Modifier
@@ -150,10 +153,53 @@ fun LoginScreen(
             )
         ) {
             Text(
-                "Đăng nhập",
+                text = "Đăng nhập",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
             )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Nút đăng nhập Google
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(53.dp)
+                .background(
+                    Color.White,
+                    RoundedCornerShape(12.dp)
+                )
+                .border(
+                    1.dp,
+                    Color(0xFFE1E7EF),
+                    RoundedCornerShape(12.dp)
+                )
+                .clickable {
+                    onGoogleSignIn()
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "G",
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF4285F4)
+                )
+
+                Spacer(modifier = Modifier.size(10.dp))
+
+                Text(
+                    text = "Tiếp tục với Google",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF333333)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(22.dp))
@@ -163,13 +209,13 @@ fun LoginScreen(
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                "Chưa có tài khoản? ",
+                text = "Chưa có tài khoản? ",
                 color = Color.Gray,
                 fontSize = 14.sp
             )
 
             Text(
-                "Đăng ký",
+                text = "Đăng ký",
                 modifier = Modifier.clickable {
                     onRegister()
                 },
@@ -191,8 +237,15 @@ private fun InputField(
         modifier = Modifier
             .fillMaxWidth()
             .height(54.dp)
-            .background(Color(0xFFF7F9FC), RoundedCornerShape(11.dp))
-            .border(1.dp, Color(0xFFE1E7EF), RoundedCornerShape(11.dp))
+            .background(
+                Color(0xFFF7F9FC),
+                RoundedCornerShape(11.dp)
+            )
+            .border(
+                1.dp,
+                Color(0xFFE1E7EF),
+                RoundedCornerShape(11.dp)
+            )
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

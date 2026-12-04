@@ -1,6 +1,10 @@
 
 package com.example.cashgo1.navigation
-
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.example.cashgo1.ui.screens.auth.GoogleAuthClient
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -49,7 +53,12 @@ object CashGoRoutes {
 @Composable
 fun CashGoNavigation() {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
+    val googleAuthClient = remember {
+        GoogleAuthClient(context)
+    }
     NavHost(
         navController = navController,
         startDestination = CashGoRoutes.SPLASH
@@ -112,6 +121,26 @@ fun CashGoNavigation() {
                 },
                 onForgotPassword = {
                     navController.navigate(CashGoRoutes.FORGOT_PASSWORD)
+                },
+                onGoogleSignIn = {
+                    scope.launch {
+                        val result = googleAuthClient.signIn()
+
+                        result.onSuccess {
+                            navController.navigate(CashGoRoutes.HOME) {
+                                popUpTo(CashGoRoutes.LOGIN) {
+                                    inclusive = true
+                                }
+                                launchSingleTop = true
+                            }
+                        }.onFailure { error ->
+                            android.widget.Toast.makeText(
+                                context,
+                                "Đăng nhập Google thất bại: ${error.message}",
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
                 }
             )
         }
@@ -218,10 +247,7 @@ fun CashGoNavigation() {
         composable(CashGoRoutes.ORDERS) {
             OrdersScreen(
                 onHomeClick = {
-                    navController.popBackStack(
-                        CashGoRoutes.HOME,
-                        false
-                    )
+                    navController.popBackStack(CashGoRoutes.HOME, false)
                 },
                 onWalletClick = {
                     navController.navigate(CashGoRoutes.WALLET) {
@@ -232,13 +258,22 @@ fun CashGoNavigation() {
                     navController.navigate(CashGoRoutes.PROFILE) {
                         launchSingleTop = true
                     }
+                },
+                onOrderClick = {
+                    navController.navigate(CashGoRoutes.ORDER_DETAIL) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }
 
         // CHI TIẾT ĐƠN HÀNG
         composable(CashGoRoutes.ORDER_DETAIL) {
-            OrderDetailScreen()
+            OrderDetailScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         // VÍ TIỀN

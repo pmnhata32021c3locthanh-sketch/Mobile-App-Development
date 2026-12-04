@@ -48,8 +48,9 @@ private data class OrderItem(
 fun OrdersScreen(
     onHomeClick: () -> Unit = {},
     onWalletClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
-) {
+    onProfileClick: () -> Unit = {},
+    onOrderClick: () -> Unit = {}
+){
     var selectedTab by remember { mutableStateOf("Tất cả") }
     var searchText by remember { mutableStateOf("") }
 
@@ -266,7 +267,10 @@ fun OrdersScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(filteredOrders) { order ->
-                OrderCard(order)
+                OrderCard(
+                    order = order,
+                    onClick = onOrderClick
+                )
             }
 
             if (filteredOrders.isEmpty()) {
@@ -340,7 +344,10 @@ fun OrdersScreen(
 }
 
 @Composable
-private fun OrderCard(order: OrderItem) {
+private fun OrderCard(
+    order: OrderItem,
+    onClick: () -> Unit
+) {
     val statusColor = when (order.status) {
         "Thành công" -> Color(0xFF16A05D)
         "Đang xử lý" -> Color(0xFFFF9800)
@@ -350,6 +357,7 @@ private fun OrderCard(order: OrderItem) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable { onClick() }
             .background(
                 Color.White,
                 RoundedCornerShape(14.dp)

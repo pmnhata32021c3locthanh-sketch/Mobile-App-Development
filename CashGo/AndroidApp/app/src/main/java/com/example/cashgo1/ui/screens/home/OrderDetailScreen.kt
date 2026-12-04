@@ -1,6 +1,6 @@
 
 package com.example.cashgo1.ui.screens.home
-
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -56,16 +56,17 @@ fun OrderDetailScreen(
                     .background(
                         Color(0xFFF1F5FA),
                         CircleShape
-                    ),
+                    )
+                    .clickable {
+                        onBackClick()
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "‹",
                     fontSize = 30.sp,
                     color = Color(0xFF222222),
-                    modifier = Modifier
-                        .padding(bottom = 4.dp)
-                        .background(Color.Transparent)
+                    modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
 
